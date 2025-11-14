@@ -12,8 +12,8 @@
 |---|-----------|--------|-----------|------|
 | 1 | SPRINT_1_DIA_1.md | ✅ 100% | Leitura + Scaffolding | [→](SPRINT_1_DIA_1.md) |
 | 2 | SPRINT_1_DIA_2-3.md | ✅ 100% | Auth SMS Endpoints | [→](SPRINT_1_DIA_2-3.md) |
-| 3 | SPRINT_1_DIA_4.md | ⏳ Planejado | KYC Básico | — |
-| 4 | SPRINT_1_DIA_5-6.md | ⏳ Planejado | Missions CRUD | — |
+| 3 | SPRINT_1_DIA_4.md | ✅ 100% | KYC Básico - COMPLETO | [→](SPRINT_1_DIA_4.md) |
+| 4 | SPRINT_1_DIA_5-6.md | ⏳ Próximo | Missions CRUD | — |
 | 5 | SPRINT_1_DIA_7.md | ⏳ Planejado | Geo Search | — |
 | 6 | SPRINT_2_DIAS_1-5.md | ⏳ Planejado | Pix Integration | — |
 | 7 | SPRINT_3_DIAS_1-5.md | ⏳ Planejado | Gamification | — |
@@ -119,13 +119,19 @@
   - [x] @Public decorator
 - Status: ✅ Implementado (pronto para testes)
 
-#### Dia 4 ⏳ Planejado
-- [ ] **KYC Submit**
-  - [ ] DTO `SubmitKycDto`
-  - [ ] Service `submitKyc()`
-  - [ ] Controller endpoint
-  - [ ] Document storage
-- Status: ⏳ Pendente
+#### Dia 4 ✅ COMPLETO
+- [x] **KYC Management**
+  - [x] DTO `SubmitKycDto`
+  - [x] DTO `KycStatusDto`
+  - [x] Service `submitKyc()`
+  - [x] Service `getKycStatus()`
+  - [x] Service `getUserProfile()`
+  - [x] Service `updateUserProfile()`
+  - [x] Controller endpoints (4)
+  - [x] JWT Guard global protection
+  - [x] CPF validation
+  - [x] Auto-validation mock (70% approval)
+- Status: ✅ Implementado (endpoints compilados e registrados)
 
 #### Dia 5-6 ⏳ Planejado
 - [ ] **Missions CRUD**
@@ -180,9 +186,9 @@ apps/backend/
 │   │   └── jwt.config.ts                ✅ Plan | ⏳ Code
 │   ├── common/
 │   │   ├── decorators/
-│   │   │   └── public.decorator.ts      ✅ Plan | ⏳ Code
+│   │   │   └── public.decorator.ts      ✅ Plan | ✅ Code
 │   │   ├── guards/
-│   │   │   └── jwt.guard.ts             ✅ Plan | ⏳ Code
+│   │   │   └── jwt.guard.ts             ✅ Plan | ✅ Code
 │   │   └── interceptors/
 │   │       └── logging.interceptor.ts   ⏳ Plan | ⏳ Code
 │   ├── modules/
@@ -194,11 +200,12 @@ apps/backend/
 │   │   │       ├── send-code.dto.ts     ✅ Plan | ⏳ Code
 │   │   │       └── verify-code.dto.ts   ✅ Plan | ⏳ Code
 │   │   ├── users/
-│   │   │   ├── users.service.ts         ✅ Plan | ⏳ Code
-│   │   │   ├── users.controller.ts      ✅ Plan | ⏳ Code
-│   │   │   ├── users.module.ts          ✅ Plan | ⏳ Code
+│   │   │   ├── users.service.ts         ✅ Plan | ✅ Code
+│   │   │   ├── users.controller.ts      ✅ Plan | ✅ Code
+│   │   │   ├── users.module.ts          ✅ Plan | ✅ Code
 │   │   │   └── dto/
-│   │   │       └── submit-kyc.dto.ts    ✅ Plan | ⏳ Code
+│   │   │       ├── submit-kyc.dto.ts    ✅ Plan | ✅ Code
+│   │   │       └── kyc-status.dto.ts    ✅ Plan | ✅ Code
 │   │   ├── missions/
 │   │   │   ├── missions.service.ts      ⏳ Plan | ⏳ Code
 │   │   │   ├── missions.controller.ts   ⏳ Plan | ⏳ Code
@@ -223,21 +230,21 @@ Legend: `✅ Plan | ⏳ Code` = Planejado | Codificando
 ```
 Planejamento:    ████████████████████ 100%  (21 documentos + 8 sprints)
 Documentação:    ████████████████████ 100%  (21 especificações)
-Codificação:     ███░░░░░░░░░░░░░░░░░   4%  (2/67 endpoints implementados)
+Codificação:     ██░░░░░░░░░░░░░░░░░░  10%  (7/67 endpoints implementados)
 Testes:          ░░░░░░░░░░░░░░░░░░░░   0%  (0/67 endpoints testados)
 Deploy:          ░░░░░░░░░░░░░░░░░░░░   0%  (0/4 sprints em produção)
 
 Total de Endpoints por Sprint:
-Sprint 1: 2/15 (13%) - Auth SMS endpoints implementados
-Sprint 2: 0/18 - Pendente
-Sprint 3: 0/16 - Pendente
-Sprint 4: 0/18 - Pendente
+Sprint 1: 7/15 (47%) - Auth SMS (3) + KYC (2) + Profile (2)
+Sprint 2: 0/18 - Pendente (Missions + Geo)
+Sprint 3: 0/16 - Pendente (Payments Pix)
+Sprint 4: 0/18 - Pendente (Gamification + Admin)
 
 Estimativa de Conclusão (ritmo atual):
-- Sprint 1: 20/11/2025 (semana que vem)
-- Sprint 2: 27/11/2025
-- Sprint 3: 04/12/2025
-- Sprint 4: 11/12/2025
+- Sprint 1: 18/11/2025 (esta semana - Dia 5-6 Missions)
+- Sprint 2: 25/11/2025
+- Sprint 3: 02/12/2025
+- Sprint 4: 09/12/2025
 ```
 
 ---

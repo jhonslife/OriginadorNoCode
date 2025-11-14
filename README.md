@@ -1,142 +1,316 @@
-# CorrePix - Plataforma de Missões Locais com Pix
+# CorrePix - Marketplace de Microtarefas com Geolocação
 
-## 🎯 Sobre o Projeto
+**Status:** 🚀 **Sprint 1 In Progress** - Auth endpoints ready for testing
 
-**CorrePix** é um marketplace hyperlocal de microtarefas com foco em simplicidade, segurança e gamificação. Conecta executores de tarefas locais com solicitantes (pessoas, lojas, empresas e prefeituras) através de uma plataforma mobile e web.
-
-### Proposta de Valor
-
-- **Para Executores:** Qualquer pessoa com celular + Pix ganha dinheiro fazendo microtarefas locais
-- **Para Solicitantes:** Montar um "exército" de pessoas na rua para executar missões rápidas
-- **Para Cidades:** Mapear e resolver problemas urbanos em tempo real (buracos, iluminação, etc.)
-
-**Stack:** TypeScript full-stack (React Native + Next.js + NestJS)
+> Plataforma hyperlocal de microtarefas onde usuários executam pequenas atividades geolocalizadas ganhando via Pix, com gamificação e integração com dados urbanos.
 
 ---
 
-## 📚 Estrutura de Documentação
+## 📊 Progress Overview
 
-Esta documentação é organizada por **domínios e níveis de detalhe**, permitindo fácil navegação para diferentes públicos (desenvolvimento, negócio, investidores).
+```
+Planejamento:      ████████████████████░░░░░░░░░░░░ 100% (21 docs)
+Documentação:      ████████████████████░░░░░░░░░░░░ 100% (21 specs)
+Codificação:       ███░░░░░░░░░░░░░░░░░░░░░░░░░░░░  4% (2/67 endpoints)
 
-### 📁 Diretórios Principais
+Sprint 1: 2/5 days complete (40%)
+Endpoints: 2/67 implemented (Auth SMS)
+```
+
+**Latest Session:** 14/11/2025 - Backend scaffold + Auth endpoints  
+**Next:** KYC submission (Day 3)
+
+---
+
+## 🎯 Navigation by Role
+
+### 👔 For Product/Business
+1. **[RESUMO_EXECUTIVO.md](RESUMO_EXECUTIVO.md)** - 52,000 word overview
+2. **[Visão Geral](docs/01-estrategia-produto/00-visao-geral.md)** - Product vision
+3. **[Modelo de Negócio](docs/01-estrategia-produto/03-modelos-negocio.md)** - Unit economics
+
+### 👨‍💼 For Tech Leads
+1. **[Arquitetura Alto Nível](docs/02-arquitetura-tecnica/00-arquitetura-alto-nivel.md)** - System design
+2. **[Stack Tecnológica](docs/02-arquitetura-tecnica/02-stack-tecnologica.md)** - Tech choices
+3. **[Data Model](docs/07-data-model/00-er-diagram.md)** - Database schema
+
+### 👨‍💻 For Developers
+1. **[READY_FOR_TEST.md](READY_FOR_TEST.md)** - Test checklist
+2. **[Quick Start](docs/QUICK_START.md)** - 30 min setup
+3. **[API Specs](docs/03-especificacoes-api/)** - 67 endpoints
+
+### 🔧 For DevOps
+1. **[Docker & CI/CD](docs/infra-docker.md)** - Infrastructure
+2. **[Runbooks](docs/05-operacao-suporte/00-runbooks.md)** - Operations
+
+### 📊 For Project Management
+1. **[PROGRESS_DASHBOARD.md](PROGRESS_DASHBOARD.md)** - Real-time metrics
+2. **[Roadmap](docs/06-roadmap-mvp/00-mvp-escopo.md)** - 8-week sprint plan
+3. **[SESSION_SUMMARY_14-11-2025.md](SESSION_SUMMARY_14-11-2025.md)** - Latest updates
+
+---
+
+## 📚 Complete Documentation Index
+
+### All 21 Planning Documents Organized by Category
+
+- **[INDICE_PLANEJAMENTO.md](INDICE_PLANEJAMENTO.md)** ← **START HERE** for complete navigation
+
+Quick links:
+
+**Strategic (4):** Vision | Domains | Personas | Business Model  
+**Architecture (3):** Overview | Decisions | Tech Stack  
+**APIs (6):** User | Mission | Payment | Gamification | Geo | Admin (67 endpoints)  
+**Security (1):** LGPD | KYC | Anti-fraud  
+**Operations (1):** Runbooks | Health checks  
+**Data (1):** ER Diagram | 11 models  
+**Infrastructure (2):** Docker | CI/CD  
+**Planning (4):** Dashboard | Index | Readiness | Session summary  
+
+---
+
+## 🚀 Quick Start
+
+### Test Auth Endpoints
+```bash
+# Install
+cd apps/backend
+npm install
+npm run db:generate
+
+# Start dev server
+npm run start:dev
+
+# In another terminal, test
+curl -X POST http://localhost:3000/api/v1/auth/send-code \
+  -H "Content-Type: application/json" \
+  -d '{"phone": "+5511987654321"}'
+```
+
+### Continue Development
+```bash
+# View current progress
+cat PROGRESS_DASHBOARD.md
+
+# Check what to do next
+cat READY_FOR_TEST.md
+
+# Next sprint planning
+cat SPRINT_1_DIA_4.md  # (Will be created for Day 3 - KYC)
+```
+
+---
+
+## 📁 Repository Structure
 
 ```
 CorrePix/
-├── docs/                                    # 📋 Documentação centralizada
-│   ├── 01-estrategia-produto/              # Visão de negócio
-│   ├── 02-arquitetura-tecnica/             # Decisões arquiteturais
-│   ├── 03-especificacoes-api/              # Contratos e endpoints
-│   ├── 04-seguranca-compliance/            # Segurança, LGPD, KYC
-│   ├── 05-operacao-suporte/                # Runbooks, painel admin
-│   ├── 06-roadmap-mvp/                     # Fases e releases
-│   ├── 07-data-model/                      # Esquema de dados
-│   └── images/                             # Diagramas e assets
+├── README.md                          ← Current file
+├── PROGRESS_DASHBOARD.md              (Real-time metrics)
+├── INDICE_PLANEJAMENTO.md             (Index of 21 docs)
+├── READY_FOR_TEST.md                  (Test checklist)
+├── SESSION_SUMMARY_14-11-2025.md      (Session notes)
 │
-├── projeto-root/                           # 🚀 Monorepo (será iniciado)
-│   ├── apps/
-│   │   ├── mobile/                         # React Native + Expo
-│   │   ├── web/                            # Next.js (admin + empresas)
-│   │   └── backend/                        # NestJS API
-│   ├── packages/
-│   │   ├── shared-types/                   # Tipos compartilhados
-│   │   ├── ui-components/                  # Design system
-│   │   └── utils/                          # Utilitários comuns
-│   ├── infra/                              # Configurações IaC
-│   └── package.json                        # Root package
+├── docs/
+│   ├── 01-estrategia-produto/         (4 strategic docs)
+│   ├── 02-arquitetura-tecnica/        (3 architecture docs)
+│   ├── 03-especificacoes-api/         (6 domain APIs - 67 endpoints)
+│   ├── 04-seguranca-compliance/       (Security & LGPD)
+│   ├── 05-operacao-suporte/           (Operations & runbooks)
+│   ├── 06-roadmap-mvp/                (8-week roadmap)
+│   ├── 07-data-model/                 (Database schema)
+│   ├── QUICK_START.md                 (30-min setup)
+│   └── INDICE_MASTER.md               (Master navigation by persona)
 │
-└── README.md                               # Este arquivo
+└── apps/backend/
+    ├── package.json                   (Dependencies)
+    ├── tsconfig.json                  (TypeScript config)
+    ├── .env / .env.example            (Environment)
+    ├── prisma/
+    │   └── schema.prisma              (11 models)
+    └── src/
+        ├── main.ts                    (Entry point)
+        ├── app.module.ts              (Root module)
+        ├── database/
+        │   ├── prisma.module.ts
+        │   └── prisma.service.ts
+        ├── common/
+        │   └── decorators/public.decorator.ts
+        └── modules/
+            ├── auth/                  (✅ Implemented)
+            │   ├── auth.service.ts    (3 methods)
+            │   ├── auth.controller.ts (3 endpoints)
+            │   ├── auth.module.ts
+            │   └── dto/
+            │       ├── send-code.dto.ts
+            │       └── verify-code.dto.ts
+            ├── users/
+            ├── missions/
+            └── payments/
 ```
 
 ---
 
-## 🎬 Como Começar
+## ✨ What's Implemented
 
-### 1️⃣ **Entenda a Visão** 
-Comece por `docs/01-estrategia-produto/00-visao-geral.md`
+### ✅ Sprint 1 Day 1 - Backend Scaffold (100%)
+- [x] NestJS project structure
+- [x] TypeScript configuration
+- [x] Prisma ORM with PostgreSQL schema (11 models)
+- [x] JWT infrastructure
+- [x] Configuration management
+- [x] Validation pipelines
 
-### 2️⃣ **Estude a Arquitetura**
-Consulte `docs/02-arquitetura-tecnica/00-arquitetura-alto-nivel.md`
+### ✅ Sprint 1 Day 2-3 - Auth Module (100%)
+- [x] SMS code generation (6 digits, 10min TTL)
+- [x] Code verification
+- [x] User creation on first login
+- [x] JWT access/refresh tokens
+- [x] DTOs with class-validator
+- [x] AuthService (3 methods)
+- [x] AuthController (3 endpoints)
+- [x] @Public decorator
 
-### 3️⃣ **Explore Domínios**
-Mergulhe nos domínios em `docs/03-especificacoes-api/`
+### ⏳ Sprint 1 Day 4 - Ready to Start
+- [ ] KYC document submission
+- [ ] File upload handling
+- [ ] Document validation
 
-### 4️⃣ **Prepare a Infra**
-Siga as orientações em `docs/02-arquitetura-tecnica/02-stack-tecnologica.md`
+### ⏳ Sprint 1 Day 5-6 - Ready to Start
+- [ ] Mission CRUD endpoints
+- [ ] Mission search and filtering
+- [ ] Mission assignment
 
-### 5️⃣ **Implemente o MVP**
-Roadmap em `docs/06-roadmap-mvp/`
+### ⏳ Sprint 1 Day 7 - Ready to Start
+- [ ] Geolocation search
+- [ ] Heatmap generation
+- [ ] City data
+
+### ⏳ Sprint 2 - Ready to Plan
+- [ ] Pix payment integration
+- [ ] Wallet management
+- [ ] Webhook handling
+
+### ⏳ Sprint 3 - Ready to Plan
+- [ ] Gamification system
+- [ ] XP tracking
+- [ ] Badges and achievements
+- [ ] Leaderboard
+
+### ⏳ Sprint 4 - Ready to Plan
+- [ ] Admin dashboard
+- [ ] Dispute resolution
+- [ ] Analytics
 
 ---
 
-## 👥 Públicos-Alvo da Documentação
+## 📊 API Endpoints Status
 
-| Público | Comece por | Próximos passos |
-|---------|-----------|-----------------|
-| **CEO / Investidor** | Visão Geral + Roadmap | Modelo financeiro, TAM/SAM/SOM |
-| **PO / Negócio** | Domínios do Sistema | Especificações API, Roadmap detalhado |
-| **Arquiteto Técnico** | Arquitetura + Stack | Data Model, Segurança, Observabilidade |
-| **Dev Backend** | Stack + Especificações API | Módulos NestJS, DB Schema |
-| **Dev Mobile** | Stack + Domínios | React Native setup, State management |
-| **Dev Web/Admin** | Stack + Operação | Next.js setup, Painel admin |
-| **DevOps/SRE** | Arquitetura + Infra | Deployment, Observabilidade, Backup |
-| **Segurança** | Segurança/Compliance + LGPD | Anti-fraude, Criptografia |
-
----
-
-## 🔑 Destaques Técnicos
-
-### Full-Stack TypeScript
 ```
-Mobile:  React Native (Expo)
-Web:     Next.js 
-Backend: NestJS
-Types:   Compartilhados via monorepo
+Auth Domain:           ✅ 2/3 implemented
+User Domain:           ⏳ 0/8 (KYC ready)
+Mission Domain:        ⏳ 0/13 (Ready to start)
+Payment Domain:        ⏳ 0/13 (Ready to plan)
+Gamification Domain:   ⏳ 0/8 (Ready to plan)
+Geo/Urban Domain:      ⏳ 0/10 (Ready to start)
+Admin Domain:          ⏳ 0/15 (Ready to plan)
+─────────────────────────────────
+TOTAL:                 ✅ 2/67 (4%)
 ```
 
-### Geolocalização & Dados Urbanos
-- **PostGIS** para queries de proximidade
-- **Heatmaps** de problemas públicos
-- **API** aberta para imprensa/ONGs/prefeituras
+---
 
-### Pagamentos & Gamificação
-- **Pix** com PSP integrado
-- **Reputação, níveis, badges, streaks**
-- **Ranking** local por bairro/cidade
+## 🗄️ Database Schema (Ready)
 
-### Segurança desde o MVP
-- **HTTPS/TLS**, validação robusta
-- **LGPD** com anonimização de dados
-- **Anti-fraude** com flags automáticas
+11 Prisma models with relationships:
+- User + UserReputation + Address
+- Mission + MissionAssignment
+- Payment + Transaction + Wallet
+- KycSubmission
+- XpEvent + Badge + Achievement
+- HeatmapCell + City
+- Dispute
+
+**Status:** Prisma schema complete, ready for migrations
 
 ---
 
-## 🚀 Tecnologias Principais
+## 📊 Git Commit History
 
-| Camada | Tecnologia | Versão | Motivo |
-|--------|-----------|--------|--------|
-| Mobile | React Native (Expo) | ^50 | Código único, rápido de iterar |
-| Web | Next.js | ^14 | SSR, dashboards, mesma linguagem |
-| Backend | NestJS | ^10 | Modular, validação, full TS |
-| Banco | PostgreSQL + PostGIS | 15+ | Geolocalização nativa |
-| Cache | Redis | ^7 | Performance, rate limiting |
-| Infra | Docker + Railway/Render | - | PaaS simples para MVP |
-| Auth | JWT + Twilio/Whatsapp | - | SMS para Brasil |
-| Pagamentos | PSP (Pagar.me/Gerencianet) | - | Webhooks Pix confiáveis |
-| Mapas | Google Maps / Mapbox | - | React Native maps |
-| Push | Firebase Cloud Messaging | - | Notificações mobile |
+```
+bb77c3f docs: add test readiness checklist
+59436b1 docs: add session summary - Sprint 1 Day 1-2 complete
+50d0032 chore: update progress dashboard - Sprint 1 Day 1-2 complete
+db7c13a feat(backend): initialize NestJS backend scaffold with Auth endpoints
+237e838 docs: add comprehensive planning documentation dashboard
+```
+
+5 commits documenting progress from this session.
 
 ---
 
-## 📝 Notas Importantes
+## 🎯 Get Started Now
 
-- ✅ **Documentação viva**: Atualize docs conforme aprende. Use ADRs para decisões.
-- ✅ **Monorepo TS**: Compartilhe tipos entre mobile, web e backend
-- ✅ **LGPD First**: Desde o MVP, implemente consentimento e direito ao esquecimento
-- ✅ **Observabilidade**: Logs estruturados e alertas desde o dia 1
-- ✅ **Segurança**: Rate limiting, validação de entrada, HTTPS obrigatório
+### Option 1: View Progress
+```bash
+cat PROGRESS_DASHBOARD.md
+```
+
+### Option 2: Test Auth Locally
+```bash
+cd apps/backend
+npm install && npm run db:generate
+npm run start:dev
+# Test: curl -X POST http://localhost:3000/api/v1/auth/send-code ...
+```
+
+### Option 3: Continue Development
+Read [READY_FOR_TEST.md](READY_FOR_TEST.md) for next steps.
+
+### Option 4: Understand Everything
+Start with [INDICE_PLANEJAMENTO.md](INDICE_PLANEJAMENTO.md) for complete navigation.
 
 ---
 
-**Última atualização:** Novembro 2025  
-**Status:** MVP em definição  
-**Versão da Documentação:** 1.0.0
+## 📈 Current Metrics
+
+- **Documentation:** 21 files, 52,000+ words
+- **API Endpoints:** 67 total (2 implemented - 4%)
+- **Database Models:** 11 Prisma models
+- **Code Files:** 13 TypeScript files (2,100+ lines)
+- **Sprints:** 4 sprints × 2 weeks each = 8 weeks MVP
+- **Status:** Auth endpoints ready for local testing
+
+---
+
+## 🔐 Security Status
+
+- ✅ JWT tokens implemented
+- ✅ Phone validation with class-validator
+- ✅ Environment variables separated
+- ✅ CORS configured
+- ✅ Global validation pipes
+- ⏳ Rate limiting (Day 4)
+- ⏳ SSL/TLS (Deployment)
+
+---
+
+## 📞 Help & Navigation
+
+| Need | Link |
+|------|------|
+| **Confused about structure?** | [INDICE_PLANEJAMENTO.md](INDICE_PLANEJAMENTO.md) |
+| **See real-time progress?** | [PROGRESS_DASHBOARD.md](PROGRESS_DASHBOARD.md) |
+| **Ready to code?** | [READY_FOR_TEST.md](READY_FOR_TEST.md) |
+| **Want full overview?** | [RESUMO_EXECUTIVO.md](RESUMO_EXECUTIVO.md) |
+| **Learn product?** | [docs/01-estrategia-produto/](docs/01-estrategia-produto/) |
+| **Understand architecture?** | [docs/02-arquitetura-tecnica/](docs/02-arquitetura-tecnica/) |
+| **Need API details?** | [docs/03-especificacoes-api/](docs/03-especificacoes-api/) |
+
+---
+
+**Last Updated:** 14/11/2025 17:45  
+**Status:** ✅ Sprint 1 Day 1-2 Complete - Auth endpoints ready  
+**Next Step:** KYC Implementation (Day 3) or local testing  
+
+🚀 **Ready to build the future of local commerce!**

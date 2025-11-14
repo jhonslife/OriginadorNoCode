@@ -98,24 +98,26 @@
 
 ### Semana 1: Autenticação + KYC
 
-#### Dia 1 ✅ Planejado
-- [ ] **Backend Scaffolding**
-  - [ ] `package.json` com todas as dependências
-  - [ ] `Prisma schema` com 11 entidades
-  - [ ] `.env` com variáveis
-  - [ ] `main.ts` e `app.module`
-  - [ ] `PrismaService`
-- Status: 🔴 Não iniciado
+#### Dia 1 ✅ COMPLETO
+- [x] **Backend Scaffolding**
+  - [x] `package.json` com todas as dependências
+  - [x] `Prisma schema` com 11 entidades
+  - [x] `.env` com variáveis
+  - [x] `main.ts` e `app.module`
+  - [x] `PrismaService`
+- Status: ✅ Concluído (Git commit: db7c13a)
 
 #### Dia 2-3 🔄 EM PROGRESSO
-- [ ] **Auth SMS (Send Code)**
-  - [ ] DTO `SendCodeDto`
-  - [ ] DTO `VerifyCodeDto`
-  - [ ] Service `AuthService.sendCode()`
-  - [ ] Service `AuthService.verifyCode()`
-  - [ ] Controller endpoints
-  - [ ] Module setup
-- Status: 🔴 Não iniciado
+- [x] **Auth SMS (Send Code)**
+  - [x] DTO `SendCodeDto`
+  - [x] DTO `VerifyCodeDto`
+  - [x] Service `AuthService.sendCode()`
+  - [x] Service `AuthService.verifyCode()`
+  - [x] Service `AuthService.refreshToken()`
+  - [x] Controller endpoints (3)
+  - [x] Module setup
+  - [x] @Public decorator
+- Status: ✅ Implementado (pronto para testes)
 
 #### Dia 4 ⏳ Planejado
 - [ ] **KYC Submit**
@@ -221,15 +223,15 @@ Legend: `✅ Plan | ⏳ Code` = Planejado | Codificando
 ```
 Planejamento:    ████████████████████ 100%  (21 documentos + 8 sprints)
 Documentação:    ████████████████████ 100%  (21 especificações)
-Codificação:     ░░░░░░░░░░░░░░░░░░░░   0%  (0/67 endpoints implementados)
+Codificação:     ███░░░░░░░░░░░░░░░░░   4%  (2/67 endpoints implementados)
 Testes:          ░░░░░░░░░░░░░░░░░░░░   0%  (0/67 endpoints testados)
 Deploy:          ░░░░░░░░░░░░░░░░░░░░   0%  (0/4 sprints em produção)
 
 Total de Endpoints por Sprint:
-Sprint 1: 15/67 (22%) - Auth, KYC, Missions básico
-Sprint 2: 18/67 (27%) - Payments, Wallets
-Sprint 3: 16/67 (24%) - Gamification
-Sprint 4: 18/67 (27%) - Admin, Analytics
+Sprint 1: 2/15 (13%) - Auth SMS endpoints implementados
+Sprint 2: 0/18 - Pendente
+Sprint 3: 0/16 - Pendente
+Sprint 4: 0/18 - Pendente
 
 Estimativa de Conclusão (ritmo atual):
 - Sprint 1: 20/11/2025 (semana que vem)
@@ -307,12 +309,13 @@ Estimativa de Conclusão (ritmo atual):
 ```
 Planejamento:     ████████████████████ 100%
 Documentação:     ████████████████████ 100%  (User domain spec)
-Codificação:      ░░░░░░░░░░░░░░░░░░░░   0%
+Codificação:      ████████████░░░░░░░░  60%
 Testes:           ░░░░░░░░░░░░░░░░░░░░   0%
 
-Endpoints: 2/2
-- [ ] POST /auth/send-code
-- [ ] POST /auth/verify-code
+Endpoints: 2/3
+- [x] POST /auth/send-code        (✅ Implemented)
+- [x] POST /auth/verify-code      (✅ Implemented)
+- [ ] POST /auth/refresh          (⏳ Basic structure ready)
 ```
 
 ### 👤 Users Module (KYC)

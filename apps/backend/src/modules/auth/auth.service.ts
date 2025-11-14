@@ -1,10 +1,10 @@
 import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { randomUUID } from 'crypto';
 import { PrismaService } from '@database/prisma.service';
 import { SendCodeDto } from './dto/send-code.dto';
 import { VerifyCodeDto } from './dto/verify-code.dto';
-import { v4 as uuid } from 'uuid';
 
 @Injectable()
 export class AuthService {
@@ -28,7 +28,7 @@ export class AuthService {
     try {
       // 1. Generate code
       const code = String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
-      const sessionId = uuid();
+      const sessionId = randomUUID();
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
       // 2. Store in memory (TODO: Redis cache)

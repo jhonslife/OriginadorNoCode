@@ -84,7 +84,8 @@ model User {
   missionsAssigned MissionAssignment[]
   kycSubmissions KycSubmission[]
   transactions  Transaction[]
-  payments      Payment[]
+  payments      Payment[] @relation("PaymentSent")
+  receivedPayments Payment[] @relation("ReceivedPayments")
   xpEvents      XpEvent[]
   badges        Badge[]
   achievements  Achievement[]
@@ -239,7 +240,6 @@ model Wallet {
 
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions    Transaction[]
-  payments        Payment[]
 
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
@@ -285,7 +285,7 @@ model Payment {
   metadata        String?       // JSON
 
   mission         Mission       @relation(fields: [missionId], references: [id], onDelete: Cascade)
-  payer           User          @relation(fields: [payerId], references: [id])
+  payer           User          @relation("PaymentSent", fields: [payerId], references: [id])
   receiver        User?         @relation("ReceivedPayments", fields: [receiverId], references: [id])
 
   createdAt       DateTime      @default(now())

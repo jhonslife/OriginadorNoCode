@@ -11,14 +11,14 @@
 ```
 Planejamento:      ████████████████████░░░░░░░░░░░░ 100% (21 docs)
 Documentação:      ████████████████████░░░░░░░░░░░░ 100% (21 specs)
-Codificação:       ███░░░░░░░░░░░░░░░░░░░░░░░░░░░░  4% (2/67 endpoints)
+Codificação:       ███████░░░░░░░░░░░░░░░░░░░░░░░░  30% (20/67 endpoints)
 
-Sprint 1: 2/5 days complete (40%)
-Endpoints: 2/67 implemented (Auth SMS)
+Sprint 1: 5/5 days complete (100%)
+Endpoints: 20/67 implemented (+13 Missions)
 ```
 
-**Latest Session:** 14/11/2025 - Backend scaffold + Auth endpoints  
-**Next:** KYC submission (Day 3)
+**Latest Session:** 14/11/2025 - Auth + KYC + Missions CRUD complete  
+**Status:** Ready for Day 7 - Geo Search Optimization
 
 ---
 
@@ -171,20 +171,35 @@ CorrePix/
 - [x] AuthController (3 endpoints)
 - [x] @Public decorator
 
-### ⏳ Sprint 1 Day 4 - Ready to Start
-- [ ] KYC document submission
-- [ ] File upload handling
-- [ ] Document validation
+### ✅ Sprint 1 Day 4 - KYC Module (100%)
+- [x] KYC document submission
+- [x] KYC status checking
+- [x] User profile management
+- [x] File handling via URLs
+- [x] Global JWT Guard
+- [x] @CurrentUser() decorator
 
-### ⏳ Sprint 1 Day 5-6 - Ready to Start
-- [ ] Mission CRUD endpoints
-- [ ] Mission search and filtering
-- [ ] Mission assignment
+### ✅ Sprint 1 Day 5-6 - Missions CRUD (100%)
+- [x] Mission creation (DRAFT status)
+- [x] Mission editing (DRAFT only)
+- [x] Mission deletion (DRAFT only)
+- [x] Mission publishing (DRAFT → OPEN)
+- [x] Mission search with geo-filtering
+- [x] Mission listing with pagination
+- [x] Mission assignment to executors
+- [x] Execution workflow (IN_PROGRESS)
+- [x] Evidence submission
+- [x] Mission completion with rating
+- [x] Dispute opening
+- [x] Statistics aggregation
+- [x] 13 endpoints + 2 helpers (Haversine distance)
+- [x] 6 DTOs with validation
+- [x] Status state machine (8 states)
 
 ### ⏳ Sprint 1 Day 7 - Ready to Start
-- [ ] Geolocation search
+- [ ] PostGIS geo-search optimization
 - [ ] Heatmap generation
-- [ ] City data
+- [ ] Performance benchmarking
 
 ### ⏳ Sprint 2 - Ready to Plan
 - [ ] Pix payment integration
@@ -207,15 +222,15 @@ CorrePix/
 ## 📊 API Endpoints Status
 
 ```
-Auth Domain:           ✅ 2/3 implemented
-User Domain:           ⏳ 0/8 (KYC ready)
-Mission Domain:        ⏳ 0/13 (Ready to start)
+Auth Domain:           ✅ 3/3 implemented
+User Domain:           ✅ 4/8 implemented (KYC + Profile)
+Mission Domain:        ✅ 13/13 implemented (CRUD + Workflow)
 Payment Domain:        ⏳ 0/13 (Ready to plan)
 Gamification Domain:   ⏳ 0/8 (Ready to plan)
-Geo/Urban Domain:      ⏳ 0/10 (Ready to start)
+Geo/Urban Domain:      ⏳ 0/10 (Geo optim - Day 7)
 Admin Domain:          ⏳ 0/15 (Ready to plan)
 ─────────────────────────────────
-TOTAL:                 ✅ 2/67 (4%)
+TOTAL:                 ✅ 20/67 (30% MVP)
 ```
 
 ---
@@ -275,11 +290,11 @@ Start with [INDICE_PLANEJAMENTO.md](INDICE_PLANEJAMENTO.md) for complete navigat
 ## 📈 Current Metrics
 
 - **Documentation:** 21 files, 52,000+ words
-- **API Endpoints:** 67 total (2 implemented - 4%)
+- **API Endpoints:** 67 total (20 implemented - 30% MVP)
 - **Database Models:** 11 Prisma models
-- **Code Files:** 13 TypeScript files (2,100+ lines)
+- **Code Files:** 25+ TypeScript files (5,000+ lines)
 - **Sprints:** 4 sprints × 2 weeks each = 8 weeks MVP
-- **Status:** Auth endpoints ready for local testing
+- **Status:** Auth + KYC + Missions modules complete
 
 ---
 
@@ -309,8 +324,8 @@ Start with [INDICE_PLANEJAMENTO.md](INDICE_PLANEJAMENTO.md) for complete navigat
 
 ---
 
-**Last Updated:** 14/11/2025 17:45  
-**Status:** ✅ Sprint 1 Day 1-2 Complete - Auth endpoints ready  
-**Next Step:** KYC Implementation (Day 3) or local testing  
+**Last Updated:** 14/11/2025 20:45  
+**Status:** ✅ Sprint 1 Day 5-6 Complete - 20/67 endpoints implemented (30% MVP)  
+**Next Step:** Day 7 Geo Search Optimization or Day 1 of Sprint 2  
 
 🚀 **Ready to build the future of local commerce!**

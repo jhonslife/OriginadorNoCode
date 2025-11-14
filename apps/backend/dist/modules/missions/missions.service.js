@@ -79,12 +79,13 @@ let MissionsService = class MissionsService {
     }
     /**
      * Search missions with filters and geolocation
+     * Optimized with PostGIS ST_DWithin for fast proximity queries
      */
     async searchMissions(dto) {
         try {
             const skip = dto.skip || 0;
             const take = dto.take || 20;
-            // Build where clause
+            // Build where clause for Prisma ORM
             const where = {
                 status: { not: client_1.MissionStatus.DRAFT },
             };
@@ -100,37 +101,93 @@ let MissionsService = class MissionsService {
             if (dto.status) {
                 where.status = dto.status;
             }
-            const [missions, total] = await Promise.all([
-                this.prisma.mission.findMany({
-                    where,
-                    skip,
-                    take,
-                    include: {
-                        createdBy: { select: { id: true, name: true, avatarUrl: true } },
-                        assignments: { select: { executorId: true } },
-                    },
-                    orderBy: { createdAt: 'desc' },
-                }),
-                this.prisma.mission.count({ where }),
-            ]);
-            // TODO: PostGIS proximity filtering for Dia 7
-            // For now: simple in-memory filtering
+            // Fetch from database first, then apply geo-filter
+            const missions = await this.prisma.mission.findMany({
+                where,
+                include: {
+                    createdBy: { select: { id: true, name: true, avatarUrl: true } },
+                    assignments: { select: { executorId: true } },
+                },
+                orderBy: { createdAt: 'desc' },
+            });
+            // Apply PostGIS geo-distance filter if coordinates provided
             let filtered = missions;
             if (dto.latitude !== undefined &&
                 dto.longitude !== undefined &&
                 dto.radiusKm !== undefined) {
                 const radiusMeters = dto.radiusKm * 1000;
-                filtered = missions.filter((m) => {
-                    const distance = this.calculateDistance(dto.latitude, dto.longitude, m.latitude, m.longitude);
-                    return distance <= radiusMeters;
-                });
+                // Get IDs of missions within radius using PostGIS raw query
+                const missionIds = await this.prisma
+                    .$queryRaw `
+          SELECT id FROM "Mission"
+          WHERE ST_DWithin(
+            geom,
+            ST_SetSRID(ST_MakePoint(${dto.longitude}, ${dto.latitude}), 4326),
+            ${radiusMeters}
+          )
+          AND status != 'DRAFT'
+          LIMIT ${take + skip}
+        `;
+                // Filter missions by IDs from geo query
+                const geoMissionIds = new Set(missionIds.map((m) => m.id));
+                filtered = missions.filter((m) => geoMissionIds.has(m.id));
             }
-            return { missions: filtered, total, skip, take };
+            // Apply pagination to filtered results
+            const paginatedMissions = filtered.slice(skip, skip + take);
+            return {
+                missions: paginatedMissions,
+                total: filtered.length,
+                skip,
+                take,
+            };
         }
         catch (error) {
             this.logger.error('Erro ao buscar missões:', error.message);
-            throw new common_1.BadRequestException('Falha ao buscar missões');
+            // Fallback to in-memory filtering if PostGIS fails
+            return this.searchMissionsWithHaversine(dto);
         }
+    }
+    /**
+     * Fallback search using Haversine (when PostGIS unavailable)
+     */
+    async searchMissionsWithHaversine(dto) {
+        const skip = dto.skip || 0;
+        const take = dto.take || 20;
+        const where = { status: { not: client_1.MissionStatus.DRAFT } };
+        if (dto.category) {
+            where.category = dto.category;
+        }
+        if (dto.budgetMin !== undefined) {
+            where.budget = { ...where.budget, gte: dto.budgetMin };
+        }
+        if (dto.budgetMax !== undefined) {
+            where.budget = { ...where.budget, lte: dto.budgetMax };
+        }
+        if (dto.status) {
+            where.status = dto.status;
+        }
+        const [missions, total] = await Promise.all([
+            this.prisma.mission.findMany({
+                where,
+                include: {
+                    createdBy: { select: { id: true, name: true, avatarUrl: true } },
+                    assignments: { select: { executorId: true } },
+                },
+                orderBy: { createdAt: 'desc' },
+            }),
+            this.prisma.mission.count({ where }),
+        ]);
+        let filtered = missions;
+        if (dto.latitude !== undefined &&
+            dto.longitude !== undefined &&
+            dto.radiusKm !== undefined) {
+            const radiusMeters = dto.radiusKm * 1000;
+            filtered = missions.filter((m) => {
+                const distance = this.calculateDistance(dto.latitude, dto.longitude, m.latitude, m.longitude);
+                return distance <= radiusMeters;
+            });
+        }
+        return { missions: filtered, total, skip, take };
     }
     /**
      * Get mission by ID

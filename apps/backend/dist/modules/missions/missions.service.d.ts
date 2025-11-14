@@ -78,6 +78,7 @@ export declare class MissionsService {
     }>;
     /**
      * Search missions with filters and geolocation
+     * Optimized with PostGIS ST_DWithin for fast proximity queries
      */
     searchMissions(dto: SearchMissionDto): Promise<{
         missions: ({
@@ -116,6 +117,10 @@ export declare class MissionsService {
         skip: number;
         take: number;
     }>;
+    /**
+     * Fallback search using Haversine (when PostGIS unavailable)
+     */
+    private searchMissionsWithHaversine;
     /**
      * Get mission by ID
      */

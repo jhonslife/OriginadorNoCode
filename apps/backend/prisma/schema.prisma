@@ -1,0 +1,408 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum UserRole {
+  EXECUTOR
+  REQUESTER
+  ADMIN
+  BUSINESS
+}
+
+enum KycStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum MissionStatus {
+  DRAFT
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  SUBMITTED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  MISSION_PAYMENT
+  REFUND
+  ADJUSTMENT
+}
+
+// ============================================================================
+// USER & AUTH
+// ============================================================================
+
+model User {
+  id            String    @id @default(cuid())
+  phone         String    @unique
+  email         String?   @unique
+  cpf           String?   @unique
+  name          String
+  bio           String?
+  avatarUrl     String?
+  role          UserRole  @default(EXECUTOR)
+  kycStatus     KycStatus @default(PENDING)
+  phoneVerified Boolean   @default(false)
+  emailVerified Boolean   @default(false)
+  isActive      Boolean   @default(true)
+  isBanned      Boolean   @default(false)
+
+  // Relationships
+  reputation    UserReputation?
+  wallet        Wallet?
+  addresses     Address[]
+  missionsCreated Mission[] @relation("CreatedBy")
+  missionsAssigned MissionAssignment[]
+  kycSubmissions KycSubmission[]
+  transactions  Transaction[]
+  payments      Payment[]
+  xpEvents      XpEvent[]
+  badges        Badge[]
+  achievements  Achievement[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([phone])
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model UserReputation {
+  id                  String  @id @default(cuid())
+  userId              String  @unique
+  totalRatings        Int     @default(0)
+  averageRating       Float   @default(0)
+  completedMissions   Int     @default(0)
+  cancelledMissions   Int     @default(0)
+  disputedMissions    Int     @default(0)
+  responseTimeAvg     Int     @default(0) // in seconds
+  trustScore          Float   @default(50) // 0-100
+  isVerified          Boolean @default(false)
+  isSuperuser         Boolean @default(false)
+
+  user                User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@map("user_reputations")
+}
+
+model Address {
+  id            String    @id @default(cuid())
+  userId        String
+  street        String
+  number        String
+  complement    String?
+  neighborhood  String
+  city          String
+  state         String
+  zipCode       String
+  latitude      Float
+  longitude     Float
+  isDefault     Boolean   @default(false)
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("addresses")
+}
+
+model KycSubmission {
+  id            String    @id @default(cuid())
+  userId        String
+  documentType  String    // "CPF", "RG", etc
+  documentNumber String
+  documentUrl   String
+  selfieUrl     String
+  status        KycStatus @default(PENDING)
+  rejectionReason String?
+  submittedAt   DateTime
+  reviewedAt    DateTime?
+  reviewedBy    String?
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("kyc_submissions")
+}
+
+// ============================================================================
+// MISSIONS & TASKS
+// ============================================================================
+
+model Mission {
+  id              String        @id @default(cuid())
+  createdById     String
+  title           String
+  description     String
+  category        String
+  status          MissionStatus @default(DRAFT)
+  budget          Float
+  duration        Int           // in minutes
+  latitude        Float
+  longitude       Float
+  radius          Float         // in meters
+  maxExecutors    Int           @default(1)
+  assignedCount   Int           @default(0)
+  completedCount  Int           @default(0)
+  imageUrl        String?
+  evidenceUrl     String?
+  requirements    String?       // JSON stringified array
+  tags            String[]      @default([])
+
+  createdBy       User          @relation("CreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  assignments     MissionAssignment[]
+  payments        Payment[]
+  disputes        Dispute[]
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  expiresAt       DateTime?
+
+  @@index([status])
+  @@index([createdById])
+  @@index([latitude, longitude])
+  @@map("missions")
+}
+
+model MissionAssignment {
+  id              String        @id @default(cuid())
+  missionId       String
+  executorId      String
+  status          MissionStatus @default(ASSIGNED)
+  startedAt       DateTime?
+  completedAt     DateTime?
+  submittedAt     DateTime?
+  submissionUrl   String?
+  rating          Float?
+  ratingComment   String?
+
+  mission         Mission       @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  executor        User          @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([missionId, executorId])
+  @@map("mission_assignments")
+}
+
+// ============================================================================
+// PAYMENTS & WALLET
+// ============================================================================
+
+model Wallet {
+  id              String        @id @default(cuid())
+  userId          String        @unique
+  balance         Float         @default(0)
+  totalEarned     Float         @default(0)
+  totalSpent      Float         @default(0)
+  totalWithdrawn  Float         @default(0)
+  pixKey          String?       @unique
+  bankAccount     String?
+
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions    Transaction[]
+  payments        Payment[]
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@map("wallets")
+}
+
+model Transaction {
+  id              String        @id @default(cuid())
+  walletId        String
+  userId          String
+  type            TransactionType
+  amount          Float
+  description     String
+  referenceId     String?       // mission_id, payment_id, etc
+  status          PaymentStatus @default(PENDING)
+  metadata        String?       // JSON
+
+  wallet          Wallet        @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([walletId])
+  @@index([userId])
+  @@index([type])
+  @@map("transactions")
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  missionId       String
+  payerId         String
+  receiverId      String?
+  amount          Float
+  status          PaymentStatus @default(PENDING)
+  paymentMethod   String        // "PIX", "BANK_TRANSFER"
+  pixQrCode       String?
+  pixCopyPaste    String?
+  pixTransactionId String?
+  pspReference    String?
+  metadata        String?       // JSON
+
+  mission         Mission       @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  payer           User          @relation(fields: [payerId], references: [id])
+  receiver        User?         @relation("ReceivedPayments", fields: [receiverId], references: [id])
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status])
+  @@index([payerId])
+  @@map("payments")
+}
+
+// ============================================================================
+// GAMIFICATION
+// ============================================================================
+
+model XpEvent {
+  id              String        @id @default(cuid())
+  userId          String
+  amount          Int
+  reason          String        // "mission_completed", "milestone_reached"
+  metadata        String?       // JSON
+
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime      @default(now())
+
+  @@map("xp_events")
+}
+
+model Badge {
+  id              String        @id @default(cuid())
+  userId          String
+  badgeType       String        // "first_mission", "top_executor"
+  title           String
+  description     String
+  iconUrl         String?
+  unlockedAt      DateTime
+
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime      @default(now())
+
+  @@map("badges")
+}
+
+model Achievement {
+  id              String        @id @default(cuid())
+  userId          String
+  achievementType String
+  title           String
+  description     String
+  progress        Int           @default(0)
+  target          Int
+  claimedAt       DateTime?
+  rewards         String?       // JSON
+
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@map("achievements")
+}
+
+// ============================================================================
+// GEOLOCATION & URBAN DATA
+// ============================================================================
+
+model HeatmapCell {
+  id              String        @id @default(cuid())
+  latitude        Float
+  longitude       Float
+  precision       Int           // grid size in meters
+  missionsCount   Int           @default(0)
+  executorsCount  Int           @default(0)
+  demandScore     Float         @default(0) // 0-100
+  supplyScore     Float         @default(0) // 0-100
+  lastUpdated     DateTime      @updatedAt
+
+  @@unique([latitude, longitude, precision])
+  @@index([latitude, longitude])
+  @@map("heatmap_cells")
+}
+
+model City {
+  id              String        @id @default(cuid())
+  name            String        @unique
+  state           String
+  latitude        Float
+  longitude       Float
+  isActive        Boolean       @default(true)
+  metrics         String?       // JSON: total_missions, total_users, avg_rating
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@map("cities")
+}
+
+// ============================================================================
+// DISPUTES & ADMIN
+// ============================================================================
+
+model Dispute {
+  id              String        @id @default(cuid())
+  missionId       String
+  reporterId      String
+  reason          String
+  description     String
+  status          String        @default("OPEN") // OPEN, IN_REVIEW, RESOLVED, REJECTED
+  resolution      String?
+  resolvedBy      String?
+  resolvedAt      DateTime?
+
+  mission         Mission       @relation(fields: [missionId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@map("disputes")
+}
